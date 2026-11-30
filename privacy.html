@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy Brief — MoneyLeak Map</title>
+    <meta name="description" content="Privacy brief for MoneyLeak Map. Spending notes stay on your device. The App Store listing states that the app does not collect data.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep: #041633;
+            --sky: #8fd4ff;
+            --drop: #d7f1ff;
+            --gold: #f0b429;
+            --gold-ink: #3a2806;
+            --foam: #f5f9ff;
+            --ink: #f3f8ff;
+            --muted: #c9ddf5;
+            --line: rgba(186, 224, 255, 0.28);
+            --card: rgba(5, 24, 64, 0.42);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Source Sans 3", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(143, 212, 255, 0.28), transparent 50%),
+                linear-gradient(180deg, #031028 0%, #072a66 40%, #0a3f8f 100%);
+            min-height: 100vh;
+            line-height: 1.65;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(215, 241, 255, 0.14) 1px, transparent 1px);
+            background-size: 22px 22px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.55), transparent 80%);
+        }
+
+        a { color: #ffe3a3; }
+
+        .shell { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 22px 22px 72px; }
+
+        header.bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 8px 4px 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .brand svg { width: 42px; height: 42px; flex: none; }
+        .brand-name {
+            font-family: Outfit, sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            font-size: 0.92rem;
+        }
+        .brand-name span {
+            display: block;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            font-size: 0.68rem;
+            color: var(--sky);
+        }
+        .bar nav a {
+            color: var(--drop);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .bar nav a:hover { color: white; }
+
+        .sheet {
+            background: rgba(4, 18, 48, 0.72);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(2, 10, 30, 0.4);
+        }
+
+        .sheet-head {
+            padding: 32px 32px 22px;
+            background:
+                linear-gradient(120deg, rgba(240, 180, 41, 0.16), transparent 42%),
+                linear-gradient(180deg, rgba(143, 212, 255, 0.12), transparent);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .eyebrow {
+            font-family: Outfit, sans-serif;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-family: Outfit, sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.8rem, 3vw, 2.5rem);
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .sheet-head p { color: var(--muted); max-width: 40rem; }
+
+        .meta {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .meta span {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--drop);
+        }
+
+        .promises {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .promise {
+            padding: 18px 22px;
+            border-right: 1px solid var(--line);
+        }
+        .promise:last-child { border-right: none; }
+        .promise b {
+            display: block;
+            font-family: Outfit, sans-serif;
+            margin-bottom: 4px;
+        }
+        .promise span { color: var(--muted); font-size: 0.95rem; }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 220px 1fr;
+        }
+
+        .rail {
+            padding: 26px 18px 32px 22px;
+            border-right: 1px solid var(--line);
+        }
+        .rail p {
+            font-family: Outfit, sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--sky);
+            margin-bottom: 12px;
+        }
+        .rail ol { list-style: none; }
+        .rail a {
+            display: block;
+            text-decoration: none;
+            color: var(--muted);
+            font-weight: 600;
+            padding: 7px 0;
+            font-size: 0.95rem;
+        }
+        .rail a:hover { color: white; }
+
+        .body { padding: 8px 32px 36px; }
+
+        article {
+            padding: 22px 0;
+            border-bottom: 1px solid rgba(186, 224, 255, 0.14);
+        }
+        article:last-of-type { border-bottom: none; }
+
+        article h2 {
+            font-family: Outfit, sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        article h2 em {
+            font-style: normal;
+            color: var(--gold);
+            margin-right: 8px;
+            font-size: 0.86rem;
+            letter-spacing: 0.08em;
+        }
+        article p { color: var(--muted); margin-bottom: 10px; }
+        article p:last-child { margin-bottom: 0; }
+        article strong { color: var(--foam); font-weight: 700; }
+
+        article ul { margin: 8px 0 0; padding: 0; list-style: none; }
+        article li {
+            position: relative;
+            padding-left: 16px;
+            margin: 6px 0;
+            color: var(--foam);
+        }
+        article li::before {
+            content: "";
+            width: 6px;
+            height: 9px;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            background: var(--sky);
+            position: absolute;
+            left: 0;
+            top: 0.5em;
+        }
+
+        .callout {
+            margin-top: 12px;
+            background: rgba(240, 180, 41, 0.1);
+            border: 1px solid rgba(240, 180, 41, 0.35);
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #ffe7b0;
+        }
+
+        .end {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 18px 4px 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        .end a { font-weight: 700; text-decoration: none; }
+        .end a:hover { text-decoration: underline; }
+
+        @media (max-width: 800px) {
+            .promises, .layout { grid-template-columns: 1fr; }
+            .promise { border-right: none; border-bottom: 1px solid var(--line); }
+            .rail { border-right: none; border-bottom: 1px solid var(--line); }
+            .sheet-head, .body { padding-left: 18px; padding-right: 18px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <header class="bar">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="4" y="4" width="56" height="56" rx="16" fill="#0a3f93"/>
+                    <rect x="14" y="26" width="36" height="22" rx="6" fill="#2457b8" stroke="#d7f1ff" stroke-opacity="0.35"/>
+                    <circle cx="40" cy="37" r="3.2" fill="#f0b429"/>
+                    <path d="M30 14c1.5 5 .5 8-1.2 12" stroke="#8fd4ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                    <path d="M22 18c2 4 1 7-1 10" stroke="#b9e4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M28 50c1 3 .4 5-.6 7" stroke="#d7f1ff" stroke-width="2" fill="none"/>
+                </svg>
+                <div class="brand-name">MONEYLEAK<span>MAP</span></div>
+            </a>
+            <nav><a href="index.html">Overview</a></nav>
+        </header>
+
+        <main class="sheet">
+            <header class="sheet-head">
+                <p class="eyebrow">Product privacy brief</p>
+                <h1>How MoneyLeak Map treats your spending notes.</h1>
+                <p>This brief covers the MoneyLeak Map app only. It describes a local spending map: amounts, merchants, categories, dates, notes, and labels you choose to write down so repeated leaks can be seen.</p>
+                <div class="meta">
+                    <span>Effective November 30, 2026</span>
+                    <span>Publisher: LOOWZ STUDIO</span>
+                    <span>No account required</span>
+                </div>
+            </header>
+
+            <div class="promises">
+                <div class="promise">
+                    <b>Ledger stays put</b>
+                    <span>Entries you type are kept on the device so the map can work without an upload step.</span>
+                </div>
+                <div class="promise">
+                    <b>Nothing collected</b>
+                    <span>The App Store privacy label for this app states that the developer does not collect data.</span>
+                </div>
+                <div class="promise">
+                    <b>You erase it</b>
+                    <span>There is no publisher account to close. Deleting the app removes its on-device copy.</span>
+                </div>
+            </div>
+
+            <div class="layout">
+                <aside class="rail">
+                    <p>In this brief</p>
+                    <ol>
+                        <li><a href="#scope">What this covers</a></li>
+                        <li><a href="#entries">Notes you write</a></li>
+                        <li><a href="#label">Store privacy label</a></li>
+                        <li><a href="#device">Life on the device</a></li>
+                        <li><a href="#erase">Clearing a record</a></li>
+                        <li><a href="#apple">Apple’s separate role</a></li>
+                        <li><a href="#care">Sensitive money details</a></li>
+                        <li><a href="#home">Households</a></li>
+                        <li><a href="#revisions">Later versions</a></li>
+                        <li><a href="#ask">Privacy questions</a></li>
+                    </ol>
+                </aside>
+
+                <div class="body">
+                    <article id="scope">
+                        <h2><em>01</em>What this covers</h2>
+                        <p>MoneyLeak Map is a free finance notebook published by <strong>LOOWZ STUDIO</strong>. It helps you review repeated merchants, subscriptions, and spending situations such as late-night orders or payday clusters. This page is the product notice for that app. It does not describe other software, and it does not replace Apple’s terms for the App Store.</p>
+                    </article>
+
+                    <article id="entries">
+                        <h2><em>02</em>Notes you write</h2>
+                        <p>To draw the map, the app needs the details you enter yourself:</p>
+                        <ul>
+                            <li>Amount and merchant</li>
+                            <li>Category and date</li>
+                            <li>Optional notes about the situation</li>
+                            <li>A recurring or subscription label, when you set one</li>
+                        </ul>
+                        <p>Those fields exist so the leak detector and trigger replay can compare repeats — for example several delivery orders after the same hour, or paid apps that cover the same use. The publisher does not ask you to create a MoneyLeak Map login, and does not ask for a bank password, card number, or government ID to use the core tools.</p>
+                    </article>
+
+                    <article id="label">
+                        <h2><em>03</em>Store privacy label</h2>
+                        <p>On the App Store, the privacy section for MoneyLeak Map is marked <strong>Data Not Collected</strong>. In Apple’s wording, that means the developer indicates the app does not collect data from people who use it.</p>
+                        <p>Apple also notes that privacy practices can differ with the features you use or with age. If a future build changes what leaves the device, the store label is the place that change should appear, together with an update to this brief.</p>
+                        <div class="callout">This notice does not add a hidden analytics program, advertising profile, or contact list on top of that label.</div>
+                    </article>
+
+                    <article id="device">
+                        <h2><em>04</em>Life on the device</h2>
+                        <p>Weekly totals, subscription reviews, and search all read the ledger stored with the app. Because the publisher does not collect those entries, MoneyLeak Map does not operate a cloud profile of your merchants or notes that you could sign into from another account.</p>
+                        <p>iOS may still include app data in a device backup you turned on yourself, such as an encrypted backup tied to your Apple ID. That backup is handled by Apple under your device settings, not by a MoneyLeak Map server.</p>
+                    </article>
+
+                    <article id="erase">
+                        <h2><em>05</em>Clearing a record</h2>
+                        <p>You can edit or delete individual expenses inside the app. To remove the whole on-device copy, delete MoneyLeak Map from the iPhone or iPad. There is no separate publisher database to request erasure from, because the stated practice is that these entries are not collected.</p>
+                        <p>If a device backup still holds an older copy, remove or replace that backup in your Apple settings if you want the notes gone from there as well.</p>
+                    </article>
+
+                    <article id="apple">
+                        <h2><em>06</em>Apple’s separate role</h2>
+                        <p>Installing, updating, and restoring purchases happen through the App Store. Apple processes the Apple ID, device, and payment details involved in that store relationship. MoneyLeak Map does not receive your Apple ID password and does not sell the spending notes you keep in the app.</p>
+                        <p>Compatibility for the current listing starts at iOS 26.4 and iPadOS 26.4. Platform requirements can change when Apple or the app is updated.</p>
+                    </article>
+
+                    <article id="care">
+                        <h2><em>07</em>Sensitive money details</h2>
+                        <p>A note about where you were, what you bought, or which services you pay for can be sensitive even when it never leaves the phone. Write only what you want stored on that device. MoneyLeak Map is an awareness tool. It does not provide banking, credit decisions, or personalized financial advice.</p>
+                    </article>
+
+                    <article id="home">
+                        <h2><em>08</em>Households</h2>
+                        <p>The App Store age rating is 4+. The app is a spending notebook, and it is not built to assemble a profile of a child. A parent or guardian can decide whether it is installed by using Screen Time, Family Sharing, and the device passcode.</p>
+                        <p>Anyone who shares a device can open what is stored on it. Use a device passcode if the ledger should stay private inside a household.</p>
+                    </article>
+
+                    <article id="revisions">
+                        <h2><em>09</em>Later versions</h2>
+                        <p>This brief may be rewritten when the product’s data handling changes or when the wording needs to be clearer. The effective date at the top moves with each published version. The App Store privacy label remains the paired disclosure for the build you install.</p>
+                    </article>
+
+                    <article id="ask">
+                        <h2><em>10</em>Privacy questions</h2>
+                        <p>Questions about this app can be sent through the product page on the App Store. That listing is the support route for MoneyLeak Map. This page does not publish a personal mailbox or a separate website.</p>
+                        <p><a href="https://apps.apple.com/us/app/moneyleak-map/id6761984962?uo=4" target="_blank" rel="noopener noreferrer">Open MoneyLeak Map on the App Store</a></p>
+                    </article>
+                </div>
+            </div>
+        </main>
+
+        <div class="end">
+            <div>MoneyLeak Map · © LOOWZ STUDIO</div>
+            <div><a href="index.html">Back to overview</a></div>
+        </div>
+    </div>
+</body>
+</html>

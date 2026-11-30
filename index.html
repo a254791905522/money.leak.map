@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyLeak Map — Find hidden money leaks</title>
+    <meta name="description" content="MoneyLeak Map is a free finance app that finds repeated spending leaks: overlapping subscriptions, late-night orders, payday treats, and small charges that quietly add up.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep: #041633;
+            --blue: #0b4eae;
+            --sky: #8fd4ff;
+            --drop: #d7f1ff;
+            --gold: #f0b429;
+            --gold-ink: #3a2806;
+            --foam: #f5f9ff;
+            --ink: #f3f8ff;
+            --muted: #c9ddf5;
+            --line: rgba(186, 224, 255, 0.28);
+            --card: rgba(5, 24, 64, 0.42);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "Source Sans 3", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse 70% 45% at 88% -8%, rgba(143, 212, 255, 0.38), transparent 55%),
+                radial-gradient(ellipse 40% 30% at 8% 100%, rgba(240, 180, 41, 0.14), transparent 50%),
+                linear-gradient(168deg, #031028 0%, #08357f 46%, #0c5ec4 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(rgba(215, 241, 255, 0.16) 1px, transparent 1px);
+            background-size: 22px 22px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent 85%);
+        }
+
+        .drop {
+            position: fixed;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            background: linear-gradient(180deg, rgba(215, 241, 255, 0.55), rgba(80, 160, 255, 0.05));
+            filter: blur(0.2px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .drop.a { width: 18px; height: 26px; top: 18%; left: 7%; transform: rotate(12deg); opacity: 0.55; }
+        .drop.b { width: 10px; height: 16px; top: 32%; left: 14%; opacity: 0.35; }
+        .drop.c { width: 28px; height: 40px; bottom: 12%; right: 6%; opacity: 0.28; transform: rotate(-8deg); }
+        .drop.d { width: 12px; height: 18px; top: 70%; left: 4%; opacity: 0.3; }
+
+        a { color: inherit; }
+
+        .shell { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 22px 22px 64px; }
+
+        header.bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 8px 4px 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand svg { width: 42px; height: 42px; flex: none; }
+
+        .brand-name {
+            font-family: Outfit, sans-serif;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            font-size: 0.92rem;
+        }
+
+        .brand-name span { display: block; font-weight: 600; letter-spacing: 0.18em; font-size: 0.68rem; color: var(--sky); }
+
+        .bar nav a {
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--drop);
+            border-bottom: 1px solid transparent;
+        }
+        .bar nav a:hover { border-bottom-color: var(--gold); color: white; }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 36px;
+            align-items: center;
+            padding: 12px 0 48px;
+        }
+
+        .kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: Outfit, sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 14px;
+        }
+        .kicker i {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--sky);
+            box-shadow: 0 0 0 4px rgba(143, 212, 255, 0.2);
+            display: inline-block;
+        }
+
+        h1 {
+            font-family: Outfit, sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+            line-height: 1.05;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+        }
+
+        .lede {
+            font-size: 1.15rem;
+            color: var(--muted);
+            max-width: 38rem;
+            margin-bottom: 22px;
+        }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+        .chip {
+            border: 1px solid var(--line);
+            background: rgba(255,255,255,0.06);
+            color: var(--drop);
+            border-radius: 999px;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(180deg, #ffd36a, var(--gold));
+            color: var(--gold-ink);
+            text-decoration: none;
+            font-family: Outfit, sans-serif;
+            font-weight: 800;
+            padding: 14px 22px;
+            border-radius: 14px;
+            box-shadow: 0 12px 28px rgba(3, 16, 40, 0.35);
+        }
+        .cta:hover { filter: brightness(1.05); transform: translateY(-1px); }
+        .cta small { display: block; font-weight: 600; letter-spacing: 0.08em; font-size: 0.68rem; opacity: 0.75; }
+
+        .insight {
+            background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06));
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 22px;
+            box-shadow: 0 24px 50px rgba(2, 12, 36, 0.35);
+            backdrop-filter: blur(10px);
+        }
+
+        .insight-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-family: Outfit, sans-serif;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--sky);
+        }
+
+        .leak-card {
+            background: rgba(4, 22, 58, 0.55);
+            border-radius: 18px;
+            padding: 16px 16px 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .leak-card strong {
+            display: block;
+            font-family: Outfit, sans-serif;
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+        .leak-card p { color: var(--muted); font-size: 0.95rem; }
+        .tag {
+            display: inline-block;
+            margin-top: 8px;
+            background: rgba(240, 180, 41, 0.16);
+            color: #ffe3a3;
+            border-radius: 999px;
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        section { margin-bottom: 28px; }
+
+        .section-title {
+            font-family: Outfit, sans-serif;
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+        }
+        .section-copy { color: var(--muted); max-width: 46rem; margin-bottom: 18px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .tile {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 18px 18px 16px;
+            min-height: 180px;
+        }
+        .tile .num {
+            font-family: Outfit, sans-serif;
+            color: var(--gold);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            font-size: 0.78rem;
+            margin-bottom: 10px;
+        }
+        .tile h3 {
+            font-family: Outfit, sans-serif;
+            font-size: 1.12rem;
+            margin-bottom: 8px;
+        }
+        .tile p { color: var(--muted); font-size: 0.98rem; }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .panel {
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid var(--line);
+        }
+        .panel.dark { background: rgba(3, 16, 48, 0.55); }
+        .panel.wash { background: linear-gradient(160deg, rgba(143, 212, 255, 0.18), rgba(255,255,255,0.05)); }
+        .panel h3 {
+            font-family: Outfit, sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .panel p { color: var(--muted); margin-bottom: 12px; }
+        .panel ul { list-style: none; }
+        .panel li {
+            position: relative;
+            padding-left: 18px;
+            margin: 8px 0;
+            color: var(--foam);
+        }
+        .panel li::before {
+            content: "";
+            width: 7px; height: 10px;
+            position: absolute;
+            left: 0; top: 0.45em;
+            border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+            background: var(--sky);
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+        .step {
+            padding: 16px;
+            border-top: 2px solid var(--gold);
+            background: rgba(255,255,255,0.04);
+            border-radius: 0 0 16px 16px;
+        }
+        .step b {
+            font-family: Outfit, sans-serif;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .step span { color: var(--muted); font-size: 0.95rem; }
+
+        footer {
+            margin-top: 36px;
+            padding-top: 18px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+        footer a { color: var(--drop); font-weight: 700; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 860px) {
+            .hero, .grid, .split, .steps { grid-template-columns: 1fr; }
+            .tile { min-height: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="drop a" aria-hidden="true"></div>
+    <div class="drop b" aria-hidden="true"></div>
+    <div class="drop c" aria-hidden="true"></div>
+    <div class="drop d" aria-hidden="true"></div>
+
+    <div class="shell">
+        <header class="bar">
+            <a class="brand" href="index.html">
+                <svg viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="4" y="4" width="56" height="56" rx="16" fill="#0a3f93"/>
+                    <path d="M14 30c0-6 5-10 12-10h16c4 0 8 3 8 8v16c0 4-3 7-8 7H22c-5 0-8-3-8-8V30z" fill="#163e86"/>
+                    <path d="M16 28h28c3 0 5 2 5 5v3H16v-3c0-3 2-5 0-5z" fill="#1d4fa8"/>
+                    <rect x="14" y="26" width="36" height="22" rx="6" fill="#2457b8" stroke="#d7f1ff" stroke-opacity="0.35"/>
+                    <circle cx="40" cy="37" r="3.2" fill="#f0b429"/>
+                    <path d="M22 18c2 4 1 7-1 10" stroke="#b9e4ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+                    <path d="M30 14c1.5 5 .5 8-1.2 12" stroke="#8fd4ff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                    <path d="M18 48c1 3 0 5-1 7" stroke="#7ecbff" stroke-width="2" fill="none"/>
+                    <path d="M28 50c1 3 .4 5-.6 7" stroke="#d7f1ff" stroke-width="2" fill="none"/>
+                </svg>
+                <div class="brand-name">MONEYLEAK<span>MAP</span></div>
+            </a>
+            <nav><a href="privacy.html">Privacy</a></nav>
+        </header>
+
+        <section class="hero">
+            <div>
+                <p class="kicker"><i></i> Finance · Behavior first</p>
+                <h1>Find the money that keeps slipping away.</h1>
+                <p class="lede">MoneyLeak Map goes past category charts. It helps you notice the repeated leaks: subscriptions that overlap, “small” purchases that stack up, and spending that shows up at the same hour or in the same situation.</p>
+                <div class="chips">
+                    <span class="chip">Free</span>
+                    <span class="chip">Finance</span>
+                    <span class="chip">iPhone &amp; iPad</span>
+                    <span class="chip">Ages 4+</span>
+                </div>
+                <a class="cta" href="https://apps.apple.com/us/app/moneyleak-map/id6761984962?uo=4" target="_blank" rel="noopener noreferrer">
+                    <span><small>AVAILABLE ON</small>Download on the App Store</span>
+                </a>
+            </div>
+
+            <aside class="insight" aria-label="Example leak insights">
+                <div class="insight-top">
+                    <span>Leak detector</span>
+                    <span>This week</span>
+                </div>
+                <div class="leak-card">
+                    <strong>Late-night delivery</strong>
+                    <p>Repeated after 10:30 PM. A convenience pattern, not a one-off meal.</p>
+                    <span class="tag">Trigger replay</span>
+                </div>
+                <div class="leak-card">
+                    <strong>Three overlapping apps</strong>
+                    <p>Paid services covering the same entertainment need.</p>
+                    <span class="tag">Subscription overlap</span>
+                </div>
+                <div class="leak-card">
+                    <strong>Payday reward</strong>
+                    <p>Extra spending clustered within 48 hours of a deposit.</p>
+                    <span class="tag">Timing pattern</span>
+                </div>
+            </aside>
+        </section>
+
+        <section>
+            <h2 class="section-title">Built to show why, not only where</h2>
+            <p class="section-copy">Most money apps stop at budgets, bill reminders, and totals. MoneyLeak Map is for everyday spending you already understand in pieces — and want to see as a pattern.</p>
+            <div class="grid">
+                <article class="tile">
+                    <div class="num">01</div>
+                    <h3>Log a charge in seconds</h3>
+                    <p>Add an amount, merchant, category, date, and a short note. Mark it recurring or as a subscription when it will come back.</p>
+                </article>
+                <article class="tile">
+                    <div class="num">02</div>
+                    <h3>Read the week and the month</h3>
+                    <p>See totals beside repeated merchants, subscriptions, and other charges that keep returning to the same places.</p>
+                </article>
+                <article class="tile">
+                    <div class="num">03</div>
+                    <h3>Search the trail</h3>
+                    <p>Look up a merchant, category, date, note, or pattern when you want one thread instead of the whole ledger.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="split">
+            <article class="panel dark">
+                <h3>Behavior Leak Detector</h3>
+                <p>The center of the app. It looks for leakage that a pie chart flattens:</p>
+                <ul>
+                    <li>Duplicate subscriptions built for the same job</li>
+                    <li>Convenience buys that repeat on low-energy days</li>
+                    <li>Late-night spending after a usual hour</li>
+                    <li>Small recurring costs that become real money over time</li>
+                    <li>Coffee, snacks, and rides tied to a routine</li>
+                </ul>
+            </article>
+            <article class="panel wash">
+                <h3>Spending Trigger Replay</h3>
+                <p>A high category is only half the story. Replay reconstructs the scene around a leak:</p>
+                <ul>
+                    <li>What keeps happening</li>
+                    <li>When it usually happens</li>
+                    <li>What it may be tied to</li>
+                    <li>What it may cost if it continues</li>
+                    <li>One practical change worth trying</li>
+                </ul>
+            </article>
+        </section>
+
+        <section>
+            <h2 class="section-title">A light notebook, not an accounting system</h2>
+            <p class="section-copy">MoneyLeak Map is fully usable without locking the core tools behind a paywall. It is a personal spending map for awareness — not a bank, a payment product, or financial advice.</p>
+            <div class="steps">
+                <div class="step"><b>1. Capture</b><span>Write the expense while the context is still fresh.</span></div>
+                <div class="step"><b>2. Group</b><span>Subscriptions and repeats sit next to one-off purchases.</span></div>
+                <div class="step"><b>3. Detect</b><span>The leak detector highlights what quietly returns.</span></div>
+                <div class="step"><b>4. Adjust</b><span>Pick one behavior to change and watch the next cycle.</span></div>
+            </div>
+        </section>
+
+        <footer>
+            <div>MoneyLeak Map · © LOOWZ STUDIO</div>
+            <div><a href="privacy.html">Privacy Policy</a> · <a href="https://apps.apple.com/us/app/moneyleak-map/id6761984962?uo=4" target="_blank" rel="noopener noreferrer">App Store</a></div>
+        </footer>
+    </div>
+</body>
+</html>
